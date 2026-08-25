@@ -20,6 +20,8 @@ export default function Dashboard() {
   const [title, setTitle] = useState('');
   const [totalEpisodes, setTotalEpisodes] = useState('');
   const [addError, setAddError] = useState('');
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
 
   useEffect(() => {
     // Toggle dark class on root html element
@@ -50,14 +52,18 @@ export default function Dashboard() {
     setAddError('');
 
     try {
-      const response = await api.post('/series', {
-        title,
-        total_episodes: Number(totalEpisodes),
-      });
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('total_episodes', String(totalEpisodes));
+      if (imageFile) formData.append('image', imageFile);
+
+      const response = await api.post('/series', formData);
 
       setSeriesList([response.data, ...seriesList]);
       setTitle('');
       setTotalEpisodes('');
+      setImageFile(null);
+      setImagePreview(null);
     } catch (err) {
       setAddError(err.response?.data?.error || 'Failed to add series.');
     }
@@ -121,14 +127,14 @@ export default function Dashboard() {
           <h3 className="text-lg font-semibold mb-3">Add New Series</h3>
           {addError && <p className="text-red-500 text-sm mb-3">{addError}</p>}
           
-          <form onSubmit={handleAddSeries} className="flex flex-col sm:flex-row gap-3">
+          <form onSubmit={handleAddSeries} className="flex flex-col sm:flex-row gap-3 items-center">
             <input
               type="text"
               placeholder="Series Title (e.g., Breaking Bad)"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="flex-2 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="flex-1 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <input
               type="number"
@@ -137,11 +143,33 @@ export default function Dashboard() {
               value={totalEpisodes}
               onChange={(e) => setTotalEpisodes(e.target.value)}
               required
-              className="flex-1 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-28 sm:w-36 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 flex-shrink-0"
             />
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <label className="inline-flex items-center gap-2 px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-sm text-gray-700 dark:text-gray-200 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 15a4 4 0 004 4h10a4 4 0 004-4V7a4 4 0 00-4-4H7a4 4 0 00-4 4v8z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 11l2 2 4-4" />
+                </svg>
+                <span>Upload</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    setImageFile(file);
+                    setImagePreview(file ? URL.createObjectURL(file) : null);
+                  }}
+                  className="hidden"
+                />
+              </label>
+              {imagePreview && (
+                <img src={imagePreview} alt="preview" className="w-12 h-12 object-cover rounded-md border border-gray-200 dark:border-gray-700" />
+              )}
+            </div>
             <button
               type="submit"
-              className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition"
+              className="w-full sm:w-auto px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition"
             >
               Add Show
             </button>

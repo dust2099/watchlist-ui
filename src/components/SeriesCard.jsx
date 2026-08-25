@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import placeholder from '../assets/placeholder.png';
 
 // Helper: Converts "HH:MM:SS" or "MM:SS" string to total seconds
 function timeToSeconds(timeStr) {
@@ -32,6 +33,8 @@ function secondsToTime(totalSec, forceHours = false) {
 
 // Default estimated episode length in seconds (3 hours = 10800 seconds)
 const DEFAULT_EPISODE_DURATION = 10800;
+
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api').replace(/\/api\/?$/, '');
 
 export default function SeriesCard({ series, onUpdate, onDelete }) {
   const [episode, setEpisode] = useState(series.current_episode);
@@ -90,6 +93,15 @@ export default function SeriesCard({ series, onUpdate, onDelete }) {
       {/* Card Header */}
       <div className="flex justify-between items-center gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
+          {series.image_path ? (
+            <img
+              src={`${API_ORIGIN}${series.image_path}`}
+              alt={`${series.title} cover`}
+              className="w-12 h-12 object-cover rounded-md mr-3"
+              loading="lazy"
+              onError={(e) => { e.target.onerror = null; e.target.src = placeholder; }}
+            />
+          ) : null}
           <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">
             {series.title}
           </h3>
